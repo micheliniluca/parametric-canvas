@@ -1,7 +1,7 @@
 
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import type { CableObject, CanvasObject, ClampObject, CushionObject, KederSpec, PolylineObject, DeckObject, EnvelopeObject, PartObject, PersonId, PersonObject, ScrewObject, SeamObject, WeldObject } from './types'
+import type { CableObject, AccessLadderObject, CanvasObject, ClampObject, CushionObject, PlatformObject, StairObject, KederSpec, PolylineObject, DeckObject, EnvelopeObject, PartObject, PersonId, PersonObject, ScrewObject, SeamObject, WeldObject } from './types'
 import type { ScreenshotMode } from './App'
 import { Catalog } from './components/Catalog'
 import { MaffeisLogo } from './components/MaffeisLogo'
@@ -30,6 +30,7 @@ import { partDef, partSourceLabel, useParts } from './utils/partsLib'
 import { KEDER_DIAMETERS } from './utils/kederUtils'
 import { CLAMP_BOLTS, CLAMP_PLATES, clampDims, clampLabel } from './utils/clampUtils'
 import { cushionFrame, cushionLabel } from './utils/cushionUtils'
+import { ladderDims, ladderDrawing, platformDrawing, stairDims, stairDrawing } from './utils/accessUtils'
 import { INOX_SIZES, inoxFork, inoxRopeLength, inoxTurnbuckle, turnbuckleLength } from './utils/ropeInox'
 import { PartCatalog } from './components/PartCatalog'
 import { HatchPattern } from './canvas/HatchPattern'
@@ -75,7 +76,7 @@ export type PanelTab = 'props' | 'catalog' | 'parts' | 'export'
 const TYPE_LABEL: Record<CanvasObject['type'], string> = {
   rect: 'Rettangolo', circle: 'Cerchio', text: 'Testo', profile: 'Profilo', image: 'Immagine',
   symbol: 'Bollino', arrow: 'Freccia', bolt: 'Bullone', quote: 'Quota', polyline: 'Linea', cable: 'Cavo FLC', deck: 'Lamiera grecata', weld: 'Saldatura',
-  envelope: 'Involucro', seam: 'Copertura aggraffata', screw: 'Vite', person: 'Persona', part: 'Componente', clamp: 'Morsetto radiale', cushion: 'Cuscino ETFE',
+  envelope: 'Involucro', seam: 'Copertura aggraffata', screw: 'Vite', person: 'Persona', part: 'Componente', clamp: 'Morsetto radiale', cushion: 'Cuscino ETFE', stair: 'Scala', ladder: 'Scala a pioli', platform: 'Piattaforma',
 }
 
 const Field = ({ label, children, full }: { label: string; children: ReactNode; full?: boolean }) => (
@@ -1090,6 +1091,143 @@ function RopeProps({ o, onChange }: { o: CableObject; onChange: (patch: Partial<
   )
 }
 
+/** Tabella di verifica UNI EN ISO 14122 */
+function Checks({ checks }: { checks: { label: string; value: string; ok: boolean }[] }) {
+  const ko = checks.filter(c => !c.ok).length
+  return (
+    <>
+      <h4>Verifica UNI EN ISO 14122 {ko ? <span className="check-ko">· {ko} non conformi</span> : <span className="check-ok">· conforme</span>}</h4>
+      <table className="data-table">
+        <tbody>
+          {checks.map(c => (
+            <tr key={c.label}><th>{c.label}</th><td className={c.ok ? 'check-ok' : 'check-ko'}>{c.ok ? '✓' : '✗'} {c.value}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  )
+}
+
+function AccessProps({ o, onChange }: { o: StairObject | AccessLadderObject | PlatformObject; onChange: (patch: Partial<CanvasObject>) => void }) {
+  const dr = o.type === 'stair' ? stairDrawing(o) : o.type === 'ladder' ? ladderDrawing(o) : platformDrawing(o)
+  return (
+    <>
+      <div className="profile-id">
+        <div className="profile-id-name">{dr.label}</div>
+      </div>
+      <div className="prop-grid">
+        {o.type === 'stair' && (() => {
+          const D = stairDims(o)
+          return (
+            <>
+              <Field label="Tipo" full>
+                <div className="segmented">
+                  {([['stair', 'Scala 20°–45°'], ['ship', 'A gradini 45°–75°']] as const).map(([k, l]) => (
+                    <button key={k} type="button" className={o.kind === k ? 'active' : ''} onClick={() => onChange({ kind: k, angle: undefined, railHeight: k === 'ship' ? 900 : 1000 })}>{l}</button>
+                  ))}
+                </div>
+              </Field>
+              <Field label={`Inclinazione (${D.aMin}°–${D.aMax}°)`}>
+                <Num value={Math.round((o.angle ?? Math.min(D.aMax, Math.max(D.aMin, D.clickAngle))) * 10) / 10} min={D.aMin} step={1} onChange={v => onChange({ angle: Math.min(D.aMax, Math.max(D.aMin, v)) })} />
+              </Field>
+              <Field label="Pianerottoli (mm)">
+                <Num value={o.landing ?? 1000} min={800} step={50} onChange={v => onChange({ landing: Math.max(800, v) })} />
+              </Field>
+              {o.kind !== 'ship' && (
+                <Field label="Corrimano sul filo (mm)">
+                  <Num value={o.railHeight ?? 1000} min={900} step={10} onChange={v => onChange({ railHeight: Math.min(1000, Math.max(900, v)) })} />
+                </Field>
+              )}
+              <Field label="Larghezza libera (mm)">
+                <Num value={o.width ?? (o.kind === 'ship' ? 600 : 800)} min={300} step={50} onChange={v => onChange({ width: v })} />
+              </Field>
+              <p className="muted full-width" style={{ margin: 0 }}>
+                {D.flights > 1 ? `${D.flights} rampe da ${Math.round(D.Hf)} mm · ` : ''}{D.n} alzate h {round1(D.h)} · pedata g {round1(D.g)} · gradino {round1(D.tread)} mm · sviluppo {Math.round(D.total)} mm
+              </p>
+            </>
+          )
+        })()}
+        {o.type === 'ladder' && (() => {
+          const D = ladderDims(o)
+          return (
+            <>
+              <Field label="Vista" full>
+                <div className="segmented">
+                  {([['side', 'Prospetto'], ['plan', 'Pianta (sezione)']] as const).map(([k, l]) => (
+                    <button key={k} type="button" className={(o.view ?? 'side') === k ? 'active' : ''} onClick={() => onChange({ view: k })}>{l}</button>
+                  ))}
+                </div>
+              </Field>
+              {o.view === 'plan' && (
+                <Field label="Rotazione pianta (°)" full>
+                  <div className="ratio-field">
+                    <button type="button" className="btn-secondary" title="Ruota di 90° in senso antiorario" onClick={() => onChange({ planAngle: (((o.planAngle ?? 0) - 90) % 360 + 360) % 360 })}>↺ 90°</button>
+                    <Num value={o.planAngle ?? 0} step={15} onChange={v => onChange({ planAngle: ((v % 360) + 360) % 360 })} />
+                    <button type="button" className="btn-secondary" title="Ruota di 90° in senso orario" onClick={() => onChange({ planAngle: ((o.planAngle ?? 0) + 90) % 360 })}>↻ 90°</button>
+                  </div>
+                </Field>
+              )}
+              <Field label="Gabbia" full>
+                <div className="segmented">
+                  {([['auto', 'Automatica (≥ 3 m)'], ['on', 'Sempre'], ['off', 'No']] as const).map(([k, l]) => (
+                    <button key={k} type="button" className={(o.cage ?? 'auto') === k ? 'active' : ''} onClick={() => onChange({ cage: k })}>{l}</button>
+                  ))}
+                </div>
+              </Field>
+              <Field label="Inizio gabbia (mm)">
+                <Num value={o.cageStart ?? 2500} min={2200} step={100} onChange={v => onChange({ cageStart: v })} />
+              </Field>
+              <Field label="Piolo–gabbia (mm)">
+                <Num value={o.cageDepth ?? 700} min={650} step={10} onChange={v => onChange({ cageDepth: v })} />
+              </Field>
+              <Field label="Anello libero (mm)">
+                <Num value={o.cageWidth ?? 700} min={650} step={10} onChange={v => onChange({ cageWidth: v })} />
+              </Field>
+              <Field label="Pioli–parete (mm)">
+                <Num value={o.wallGap ?? 200} min={75} step={10} onChange={v => onChange({ wallGap: v })} />
+              </Field>
+              <Field label="Larghezza tra i montanti (mm)">
+                <Num value={o.width ?? 500} min={300} step={10} onChange={v => onChange({ width: v })} />
+              </Field>
+              <p className="muted full-width" style={{ margin: 0 }}>
+                {D.n} pioli a passo {round1(D.t)} mm{D.cage ? ` · ${D.hoops} anelli a ${Math.round(D.hoopStep)} mm · ${D.uprights} montanti` : ''}. Il lato del secondo clic è quello della piattaforma (in pianta: della parete).
+              </p>
+            </>
+          )
+        })()}
+        {o.type === 'platform' && (
+          <>
+            <p className="muted full-width" style={{ margin: 0 }}>Parapetto 1100 mm con correnti a luci ≤ 500 mm e fermapiede 100 mm (UNI EN ISO 14122-3, 7.1).</p>
+            {o.floor !== false && (
+              <Field label="Larghezza passerella (mm)">
+                <Num value={o.width ?? 800} min={300} step={50} onChange={v => onChange({ width: v })} />
+              </Field>
+            )}
+            <label className="check-label">
+              <input type="checkbox" checked={o.floor !== false} onChange={e => onChange({ floor: e.target.checked })} />
+              Piano in grigliato
+            </label>
+            <label className="check-label">
+              <input type="checkbox" checked={o.beam !== false} disabled={o.floor === false} onChange={e => onChange({ beam: e.target.checked })} />
+              Trave di bordo
+            </label>
+            <label className="check-label">
+              <input type="checkbox" checked={o.rail !== false} onChange={e => onChange({ rail: e.target.checked })} />
+              Parapetto
+            </label>
+          </>
+        )}
+        <label className="check-label full-width">
+          <input type="checkbox" checked={!!o.showLabel} onChange={e => onChange({ showLabel: e.target.checked })} />
+          Designazione sul disegno
+        </label>
+      </div>
+      {dr.checks.length > 0 && <Checks checks={dr.checks} />}
+      <p className="muted" style={{ margin: 0 }}>Valori secondo UNI EN ISO 14122-2/-3/-4: verificare sul testo della norma per il caso specifico.</p>
+    </>
+  )
+}
+
 function DeckProps({ o, onChange }: { o: DeckObject; onChange: (patch: Partial<CanvasObject>) => void }) {
   const p = deckProfile(o.profile)
   const t = deckThickness(o)
@@ -1565,6 +1703,7 @@ function ObjectProps({ o, onChange, onExplode }: { o: CanvasObject; onChange: (p
       {o.type === 'cable' && (o.system === 'inox' ? <RopeProps o={o} onChange={onChange} /> : <CableProps o={o} onChange={onChange} />)}
       {o.type === 'deck' && <DeckProps o={o} onChange={onChange} />}
       {o.type === 'weld' && <WeldProps o={o} onChange={onChange} />}
+      {(o.type === 'stair' || o.type === 'ladder' || o.type === 'platform') && <AccessProps o={o} onChange={onChange} />}
       {o.type === 'cushion' && <CushionProps o={o} onChange={onChange} />}
       {o.type === 'clamp' && <ClampProps o={o} onChange={onChange} />}
       {o.type === 'polyline' && o.keder && <KederProps o={o} onChange={onChange} />}

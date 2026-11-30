@@ -63,6 +63,7 @@ const FAMILIES: { name: string; tools: ToolId[] }[] = [
   { name: 'Acciaio', tools: ['profile', 'bolt', 'screw', 'weld'] },
   { name: 'Membrane', tools: ['part', 'cushion', 'keder', 'clamp', 'cable', 'rope'] },
   { name: 'Involucro', tools: ['deck', 'envelope', 'seam'] },
+  { name: 'Accessi', tools: ['stair', 'shipladder', 'ladder', 'platform', 'guardrail'] },
   { name: 'Annotazioni', tools: ['quote', 'bubble', 'measure', 'person'] },
   { name: 'Immagine', tools: ['scale', 'wand', 'crop'] },
 ]

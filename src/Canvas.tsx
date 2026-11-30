@@ -225,6 +225,24 @@ export function Canvas({
   })
 
   // un nuovo cavo riprende taglia e forcelle dell'ultimo cavo disegnato
+  /** mezzi di accesso UNI EN ISO 14122: riprendono le impostazioni dell'ultimo oggetto dello stesso tipo */
+  const makeAccess = (t: 'stair' | 'shipladder' | 'ladder' | 'platform' | 'guardrail', p1: Point, p2: Point): CanvasObject => {
+    const base = { id: crypto.randomUUID(), x: 0, y: 0, x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: drawStyle.stroke, strokeWidth: 1, showLabel: false }
+    if (t === 'stair' || t === 'shipladder') {
+      const kind = t === 'stair' ? 'stair' : 'ship'
+      const last = [...objects].reverse().find(o => o.type === 'stair' && o.kind === kind)
+      const prev = last?.type === 'stair' ? last : null
+      return { ...base, type: 'stair', kind, landing: prev?.landing ?? 1000, railHeight: prev?.railHeight ?? (kind === 'ship' ? 900 : 1000), width: prev?.width ?? (kind === 'ship' ? 600 : 800) }
+    }
+    if (t === 'ladder') {
+      const last = [...objects].reverse().find(o => o.type === 'ladder')
+      const prev = last?.type === 'ladder' ? last : null
+      return { ...base, type: 'ladder', cage: prev?.cage ?? 'auto', cageStart: prev?.cageStart ?? 2500, cageDepth: prev?.cageDepth ?? 700, width: prev?.width ?? 500 }
+    }
+    const rail = t === 'guardrail'
+    return { ...base, type: 'platform', floor: !rail, beam: !rail, rail: true, toe: true, railHeight: 1100, width: 800 }
+  }
+
   /** fune inox: riprende Ø, forcelle e tenditore dell'ultima fune inox */
   const makeRope = (p1: Point, p2: Point): CanvasObject => {
     const last = [...objects].reverse().find(o => o.type === 'cable' && o.system === 'inox')
@@ -549,7 +567,6 @@ export function Canvas({
         setFreehand([...freehandPts.current])
         action.current = { kind: 'freehand' }
         return
-      case 'quote':
       case 'screw': {
         // una nuova vite riprende tipo e misure dell'ultima
         const p = pick(e)
@@ -590,8 +607,14 @@ export function Canvas({
         })
         return
       }
+      case 'quote':
       case 'cable':
       case 'rope':
+      case 'stair':
+      case 'shipladder':
+      case 'ladder':
+      case 'platform':
+      case 'guardrail':
       case 'clamp':
       case 'cushion':
       case 'deck':
@@ -691,6 +714,8 @@ export function Canvas({
       addObject(makeCable(s.p1, s.p2))
     } else if (tool === 'rope') {
       addObject(makeRope(s.p1, s.p2))
+    } else if (tool === 'stair' || tool === 'shipladder' || tool === 'ladder' || tool === 'platform' || tool === 'guardrail') {
+      addObject(makeAccess(tool, s.p1, s.p2))
     } else if (tool === 'deck') {
       addObject(makeDeck(s.p1, s.p2))
     } else if (tool === 'weld') {
@@ -779,7 +804,7 @@ export function Canvas({
     if (!a) {
       if (segment && tool === 'rect') {
         setSegment({ ...segment, p2: rectCorner(e, segment.p1) })
-      } else if (segment && (tool === 'quote' || tool === 'cable' || tool === 'rope' || tool === 'deck' || tool === 'envelope' || tool === 'seam' || tool === 'clamp' || tool === 'cushion' || tool === 'weld' || tool === 'measure' || tool === 'scale')) {
+      } else if (segment && (tool === 'quote' || tool === 'cable' || tool === 'rope' || tool === 'stair' || tool === 'shipladder' || tool === 'ladder' || tool === 'platform' || tool === 'guardrail' || tool === 'deck' || tool === 'envelope' || tool === 'seam' || tool === 'clamp' || tool === 'cushion' || tool === 'weld' || tool === 'measure' || tool === 'scale')) {
         setSegment({ ...segment, p2: pick(e, segment.p1) })
       } else if (tool === 'profile' || tool === 'bubble') {
         setHover(pick(e))
@@ -1161,6 +1186,11 @@ export function Canvas({
               <g opacity={0.55} pointerEvents="none">
                 <ObjectView o={tool === 'envelope' ? makeEnvelope(segment.p1, segment.p2) : makeSeam(segment.p1, segment.p2)}
                   interactive={false} onMouseDown={() => {}} />
+              </g>
+            )}
+            {segment && (tool === 'stair' || tool === 'shipladder' || tool === 'ladder' || tool === 'platform' || tool === 'guardrail') && dist(segment.p1, segment.p2) > 0 && (
+              <g opacity={0.55} pointerEvents="none">
+                <ObjectView o={makeAccess(tool, segment.p1, segment.p2)} interactive={false} onMouseDown={() => {}} />
               </g>
             )}
             {segment && tool === 'cushion' && dist(segment.p1, segment.p2) > 0 && (

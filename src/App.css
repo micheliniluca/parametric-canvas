@@ -1202,3 +1202,14 @@ button:disabled {
   font-size: 0.7rem;
   white-space: nowrap;
 }
+
+/* verifica UNI EN ISO 14122 */
+.check-ok {
+  color: #15803d;
+  font-weight: 500;
+}
+
+.check-ko {
+  color: #b91c1c;
+  font-weight: 600;
+}

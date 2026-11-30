@@ -10,6 +10,7 @@ import { partDef, partWorld } from './partsLib'
 import { kederDrawing } from './kederUtils'
 import { clampDrawing, clampLabel } from './clampUtils'
 import { cushionDrawing, cushionLabel } from './cushionUtils'
+import { ladderDrawing, platformDrawing, stairDrawing } from './accessUtils'
 import { envelopeDrawing, envelopeLabel, envelopeThickness, labelPlacement, seamDrawing, seamLabel } from './envelopeUtils'
 import { weldDrawing } from './weldUtils'
 import { leaderTerminal, textLeader } from './leaderUtils'
@@ -324,6 +325,18 @@ function entitiesOf(o: CanvasObject): Ent[] {
         const b = boltBounds(o)
         text('ME_BOLT', { x: b.x + b.w + 6, y: b.y - 4 }, 12, boltLabel(o), 0, 'left', 'baseline')
       }
+      break
+    }
+
+    case 'stair':
+    case 'ladder':
+    case 'platform': {
+      // coordinate già in mondo: carpenteria su ME_STEEL, livelli sottili su ME_PROJECTION_NARROW, assi su ME_AXIS
+      const dr = o.type === 'stair' ? stairDrawing(o) : o.type === 'ladder' ? ladderDrawing(o) : platformDrawing(o)
+      for (const pl of pathToPolylines(dr.outline)) out.push({ kind: 'poly', layer: 'ME_STEEL', color, pts: pl.pts, closed: pl.closed })
+      for (const pl of pathToPolylines(dr.thin)) out.push({ kind: 'poly', layer: 'ME_PROJECTION_NARROW', color, pts: pl.pts, closed: pl.closed })
+      for (const pl of pathToPolylines(dr.axis)) out.push({ kind: 'poly', layer: 'ME_AXIS', color, pts: pl.pts, closed: pl.closed })
+      if (o.showLabel) out.push({ kind: 'text', layer: 'ME_ANNO_TEXTS', color, p: { x: dr.bounds.x, y: dr.bounds.y - 30 }, height: Math.max(40, dr.bounds.h / 30) * CAP, text: dr.label, rot: 0, align: 'left', valign: 'baseline' })
       break
     }
 

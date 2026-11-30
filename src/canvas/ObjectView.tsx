@@ -12,6 +12,7 @@ import { PartView } from './PartView'
 import { kederDrawing } from '../utils/kederUtils'
 import { clampDrawing, clampLabel } from '../utils/clampUtils'
 import { cushionDrawing, cushionLabel } from '../utils/cushionUtils'
+import { ladderDrawing, platformDrawing, stairDrawing } from '../utils/accessUtils'
 import { envelopeDrawing, envelopeLabel, envelopeThickness, labelPlacement, seamDrawing, seamLabel } from '../utils/envelopeUtils'
 import { leaderTerminal, textLeader } from '../utils/leaderUtils'
 import { quoteTerminals } from '../utils/quoteUtils'
@@ -287,6 +288,29 @@ function renderObject({ o, interactive, onMouseDown, onDoubleClick, hideText, im
           {o.showLabel && (
             <text x={b.x + b.w + 6} y={b.y - 4} fontSize={12} fill={stroke} pointerEvents="none" style={{ userSelect: 'none' }}>
               {boltLabel(o)}
+            </text>
+          )}
+        </g>
+      )
+    }
+
+    case 'stair':
+    case 'ladder':
+    case 'platform': {
+      const sw = o.strokeWidth ?? 1
+      const dr = o.type === 'stair' ? stairDrawing(o) : o.type === 'ladder' ? ladderDrawing(o) : platformDrawing(o)
+      const b = dr.bounds
+      return (
+        <g onPointerDown={down} pointerEvents={pe}>
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} fill="transparent" pointerEvents={pe} />
+          <path d={dr.axis} fill="none" stroke={stroke} strokeOpacity={0.5} strokeWidth={sw * 0.35}
+            strokeDasharray={`${sw * 24} ${sw * 6} ${sw * 4} ${sw * 6}`} pointerEvents="none" />
+          <path d={dr.outline} fill={o.fillEnabled ? o.fillColor || '#e2e8f0' : 'white'} fillOpacity={o.fillEnabled ? fo : 1}
+            stroke={stroke} strokeWidth={sw} strokeLinejoin="round" pointerEvents="none" />
+          <path d={dr.thin} fill="none" stroke={stroke} strokeWidth={sw * 0.5} pointerEvents="none" />
+          {o.showLabel && (
+            <text x={b.x} y={b.y - 30} fontSize={Math.max(40, b.h / 30)} fill={stroke} pointerEvents="none" style={{ userSelect: 'none' }}>
+              {dr.label}
             </text>
           )}
         </g>

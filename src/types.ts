@@ -1,6 +1,6 @@
 export type BaseObject = {
   id: string
-  type: 'rect' | 'circle' | 'text' | 'profile' | 'image' | 'symbol' | 'arrow' | 'bolt' | 'quote' | 'polyline' | 'cable' | 'deck' | 'weld' | 'envelope' | 'seam' | 'screw' | 'person' | 'part' | 'clamp' | 'cushion'
+  type: 'rect' | 'circle' | 'text' | 'profile' | 'image' | 'symbol' | 'arrow' | 'bolt' | 'quote' | 'polyline' | 'cable' | 'deck' | 'weld' | 'envelope' | 'seam' | 'screw' | 'person' | 'part' | 'clamp' | 'cushion' | 'stair' | 'ladder' | 'platform'
   x: number
   y: number
   stroke?: string
@@ -162,6 +162,64 @@ export type CushionObject = BaseObject & {
   thirdN: number
   /** inverte il verso "alto" */
   flip?: boolean
+  showLabel?: boolean
+}
+
+/** Scala (20°–45°) o scala a gradini (45°–75°) secondo UNI EN ISO 14122-3, in prospetto. (x1,y1) partenza, (x2,y2) arrivo */
+export type StairObject = BaseObject & {
+  type: 'stair'
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+  kind: 'stair' | 'ship'
+  /** inclinazione scelta (gradi); assente = quella dei due clic, ricondotta all'intervallo della norma */
+  angle?: number
+  /** lunghezza dei pianerottoli intermedi (mm) */
+  landing?: number
+  /** altezza del corrimano sul filo dei gradini (mm) */
+  railHeight?: number
+  /** larghezza libera (mm), per la verifica */
+  width?: number
+  showLabel?: boolean
+}
+
+/** Scala fissa a pioli con gabbia (UNI EN ISO 14122-4), di fianco. (x1,y1) piede, (x2,y2) sbarco: il suo lato è quello della piattaforma */
+export type AccessLadderObject = BaseObject & {
+  type: 'ladder'
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+  cage?: 'auto' | 'on' | 'off'
+  cageStart?: number
+  /** distanza libera piolo–gabbia (650–800 mm) */
+  cageDepth?: number
+  /** dimensione libera dell'anello (650–800 mm) */
+  cageWidth?: number
+  /** distanza dal fronte dei pioli alla parete retrostante (≥ 200 mm) */
+  wallGap?: number
+  /** prospetto laterale o sezione orizzontale (pianta) */
+  view?: 'side' | 'plan'
+  /** rotazione della pianta attorno all'asse della scala (gradi, orari) */
+  planAngle?: number
+  width?: number
+  showLabel?: boolean
+}
+
+/** Piattaforma / passerella con parapetto, o solo parapetto (UNI EN ISO 14122-2 e -3), in prospetto */
+export type PlatformObject = BaseObject & {
+  type: 'platform'
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+  floor?: boolean
+  beam?: boolean
+  rail?: boolean
+  toe?: boolean
+  railHeight?: number
+  width?: number
   showLabel?: boolean
 }
 
@@ -432,4 +490,4 @@ export type SymbolObject = BaseObject & {
 
 export type Point = { x: number; y: number }
 
-export type CanvasObject = RectObject | CircleObject | TextObject | ProfileObject | PolylineObject | ImageObject | SymbolObject | ArrowObject | BoltObject | QuoteObject | CableObject | DeckObject | WeldObject | EnvelopeObject | SeamObject | ScrewObject | PersonObject | PartObject | ClampObject | CushionObject
+export type CanvasObject = RectObject | CircleObject | TextObject | ProfileObject | PolylineObject | ImageObject | SymbolObject | ArrowObject | BoltObject | QuoteObject | CableObject | DeckObject | WeldObject | EnvelopeObject | SeamObject | ScrewObject | PersonObject | PartObject | ClampObject | CushionObject | StairObject | AccessLadderObject | PlatformObject

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { IconBolt, IconCable, IconDeck, IconDimension, IconEnvelope, IconIPE, IconClamp, IconCushion, IconRope, IconKeder, IconPart, IconPerson, IconScrew, IconSeam, IconWeld } from './icons'
+import { IconBolt, IconCable, IconDeck, IconDimension, IconEnvelope, IconIPE, IconClamp, IconCushion, IconGuardrail, IconLadder, IconPlatform, IconRope, IconShipLadder, IconStair, IconKeder, IconPart, IconPerson, IconScrew, IconSeam, IconWeld } from './icons'
 import {
   MousePointer2,
   Minus,
@@ -39,6 +39,11 @@ export type ToolId =
   | 'clamp'
   | 'cushion'
   | 'rope'
+  | 'stair'
+  | 'shipladder'
+  | 'ladder'
+  | 'platform'
+  | 'guardrail'
   | 'cable'
   | 'deck'
   | 'weld'
@@ -78,6 +83,11 @@ export const TOOLS: Record<ToolId, ToolDef> = {
   bolt: { id: 'bolt', label: 'Bullone', icon: IconBolt, shortcut: 'B', hint: 'Clic per inserire un bullone (Ctrl = snap). Diametro, vista e ripetizione nel pannello' },
   screw: { id: 'screw', label: 'Vite', icon: IconScrew, shortcut: 'J', hint: 'Clic dove la vite entra nel materiale (Ctrl = snap). Tipo, diametro, lunghezza, testa e punta nel pannello; ruota con la maniglia' },
   keder: { id: 'keder', label: 'Membrana con keder', icon: IconKeder, shortcut: 'X', hint: 'Clic per i vertici dell\'asse della membrana: l\'ultimo punto è il centro del keder · doppio clic o Invio per terminare. Keder all\'inizio/alla fine, Ø e spessore nel pannello' },
+  stair: { id: 'stair', label: 'Scala 20°–45° (UNI EN ISO 14122-3)', icon: IconStair, hint: 'Clic sul piede della scala, poi sul livello di arrivo. Alzate, pedate, rampe e pianerottoli calcolati secondo la norma' },
+  shipladder: { id: 'shipladder', label: 'Scala a gradini 45°–75° (UNI EN ISO 14122-3)', icon: IconShipLadder, hint: 'Clic sul piede, poi sul livello di arrivo. Gradini e corrimano secondo la norma' },
+  ladder: { id: 'ladder', label: 'Scala fissa a pioli con gabbia (UNI EN ISO 14122-4)', icon: IconLadder, hint: 'Clic sul piede della scala, poi sul livello di sbarco dal lato della piattaforma. Pioli e gabbia secondo la norma' },
+  platform: { id: 'platform', label: 'Piattaforma / passerella con parapetto (UNI EN ISO 14122-2)', icon: IconPlatform, hint: 'Clic sui due estremi del piano di calpestio' },
+  guardrail: { id: 'guardrail', label: 'Parapetto (UNI EN ISO 14122-3)', icon: IconGuardrail, hint: 'Clic sui due estremi del bordo protetto' },
   rope: { id: 'rope', label: 'Fune inox con forcelle / tenditore', icon: IconRope, shortcut: 'Z', hint: 'Clic sul primo perno, clic sul secondo perno (Ctrl = snap). Ø fune, forcelle e tenditore nel pannello' },
   cushion: { id: 'cushion', label: 'Cuscino ETFE', icon: IconCushion, shortcut: 'S', hint: 'Clic sulle due estremità della campata. 2 strati a L/10 verso l\'alto e il basso; 3° strato (L/20) e frecce nel pannello' },
   clamp: { id: 'clamp', label: 'Morsetto radiale per fune', icon: IconClamp, shortcut: 'O', hint: 'Clic sull\'asse del bullone, poi sull\'asse della fune (L = distanza). Ø fune, piatti e bullone nel pannello' },
@@ -98,5 +108,5 @@ export const TOOLS: Record<ToolId, ToolDef> = {
 /** Strumenti di creazione: disattivano la selezione degli oggetti sotto il cursore */
 export const isCreationTool = (t: ToolId) =>
   t === 'line' || t === 'polyline' || t === 'freehand' || t === 'arrow' ||
-  t === 'bolt' || t === 'screw' || t === 'person' || t === 'part' || t === 'clamp' || t === 'cushion' || t === 'rope' || t === 'cable' || t === 'deck' || t === 'weld' || t === 'envelope' || t === 'seam' || t === 'quote' || t === 'measure' || t === 'scale' ||
+  t === 'bolt' || t === 'screw' || t === 'person' || t === 'part' || t === 'clamp' || t === 'cushion' || t === 'rope' || t === 'stair' || t === 'shipladder' || t === 'ladder' || t === 'platform' || t === 'guardrail' || t === 'cable' || t === 'deck' || t === 'weld' || t === 'envelope' || t === 'seam' || t === 'quote' || t === 'measure' || t === 'scale' ||
   t === 'rect' || t === 'circle' || t === 'text' || t === 'profile' || t === 'bubble'

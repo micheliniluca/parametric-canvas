@@ -11,6 +11,7 @@ import { personLabel } from '../utils/peopleUtils'
 import { partLabel } from '../utils/partsLib'
 import { clampLabel } from '../utils/clampUtils'
 import { cushionLabel } from '../utils/cushionUtils'
+import { ladderDrawing, platformDrawing, stairDrawing } from '../utils/accessUtils'
 import { kederLabel } from '../utils/kederUtils'
 import { textLeader } from '../utils/leaderUtils'
 
@@ -77,6 +78,9 @@ export function SelectionOverlay({ o, zoom, onGrip, coarse }: Props) {
   else if (o.type === 'part') parts.push(partLabel(o))
   else if (o.type === 'clamp') parts.push(clampLabel(o))
   else if (o.type === 'cushion') parts.push(cushionLabel(o))
+  else if (o.type === 'stair') parts.push(stairDrawing(o).label)
+  else if (o.type === 'ladder') parts.push(ladderDrawing(o).label)
+  else if (o.type === 'platform') parts.push(platformDrawing(o).label)
   else if (o.type === 'polyline' && o.keder) parts.push(kederLabel(o.keder))
   else if (o.type === 'envelope') parts.push(`${envelopeLabel(o)} · L ${round1(Math.hypot(o.x2 - o.x1, o.y2 - o.y1))}`)
   else if (o.type === 'seam') parts.push(`${seamLabel(o)} · L ${round1(Math.hypot(o.x2 - o.x1, o.y2 - o.y1))}`)

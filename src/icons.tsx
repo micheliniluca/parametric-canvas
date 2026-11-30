@@ -49,6 +49,46 @@ export const IconScrew = ({ size }: Props) => (
   </Svg>
 )
 
+/** Scala: gradini e corrimano */
+export const IconStair = ({ size }: Props) => (
+  <Svg size={size}>
+    <path d="M 3 20 H 7 V 16 H 11 V 12 H 15 V 8 H 19 V 4" strokeWidth={1.6} strokeLinejoin="round" />
+    <path d="M 5 12 L 17 2" strokeWidth={1.3} strokeLinecap="round" />
+  </Svg>
+)
+
+/** Scala a gradini ripida */
+export const IconShipLadder = ({ size }: Props) => (
+  <Svg size={size}>
+    <path d="M 6 21 L 15 3 M 11 21 L 20 3" strokeWidth={1.5} strokeLinecap="round" />
+    <path d="M 8 17 H 13 M 10 13 H 15 M 12 9 H 17" strokeWidth={1.5} strokeLinecap="round" />
+  </Svg>
+)
+
+/** Scala fissa a pioli con gabbia */
+export const IconLadder = ({ size }: Props) => (
+  <Svg size={size}>
+    <path d="M 8 22 V 2 M 8 6 H 11 M 8 10 H 11 M 8 14 H 11 M 8 18 H 11" strokeWidth={1.5} strokeLinecap="round" />
+    <path d="M 11 8 H 18 M 11 13 H 18 M 11 18 H 18 M 18 8 V 18" strokeWidth={1.2} strokeLinecap="round" />
+  </Svg>
+)
+
+/** Piattaforma con parapetto */
+export const IconPlatform = ({ size }: Props) => (
+  <Svg size={size}>
+    <path d="M 2 17 H 22 M 2 20 H 22" strokeWidth={1.6} strokeLinecap="round" />
+    <path d="M 4 17 V 5 M 12 17 V 5 M 20 17 V 5 M 3 5 H 21 M 4 11 H 20" strokeWidth={1.3} strokeLinecap="round" />
+  </Svg>
+)
+
+/** Parapetto */
+export const IconGuardrail = ({ size }: Props) => (
+  <Svg size={size}>
+    <path d="M 4 20 V 5 M 12 20 V 5 M 20 20 V 5 M 3 5 H 21 M 4 12 H 20" strokeWidth={1.4} strokeLinecap="round" />
+    <path d="M 4 18 H 20" strokeWidth={2.4} />
+  </Svg>
+)
+
 /** Fune inox con forcella e tenditore */
 export const IconRope = ({ size }: Props) => (
   <Svg size={size}>

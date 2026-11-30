@@ -39,7 +39,7 @@ npm run dev
 | H | Lamiera grecata (ComFlor 46, 60, 80, 100): clic su inizio e fine dell'appoggio, la linea è la larghezza; viste sezione, dall'alto e laterale, spessore, getto opzionale con retino, pioli Ø19 nelle gole, n° lamiere, pioli, peso e volume calcestruzzo nel pannello |
 | F | Cavo FLC (catalogo Redaelli): clic sul perno A, clic sul perno B; taglia, forcelle TTF accese/spente per estremità, interasse, peso e resistenze nel pannello |
 | W | Saldatura (ISO 2553 o AWS A2.4): clic sul giunto, clic dove va la linea di riferimento; tipo (angolo, I, V, mezza V, Y, mezza Y, U, J; su due lati X, K…), lato, quote, a tratti, tutto intorno, in opera, finitura, coda con procedimento e testo libero; cordone pieno in scala sulla punta della freccia |
-| Y | Persona in scala: clic dove poggia i piedi; figura dal menu (operai con casco, pala, sacco, in ginocchio, con scala; pubblico: uomo, donna, bambino, anziano, carrozzina, con borsa; tifosi con braccia alzate, sciarpa, bandiera, seduti), frontali o di profilo; altezza 1,80 m variabile, verso, sagoma piena anche nel DXF (layer ME_GREY) |
+| Y | Persona in scala: clic dove poggia i piedi; figura dal menu (operai con casco, pala, sacco, in ginocchio, con scala; pubblico: uomo, donna, bambino, anziano, carrozzina, con borsa; tifosi con braccia alzate, sciarpa, bandiera, seduti), frontali o di profilo, in posa naturale e vestite (giacca, gilet, maglietta, cappotto, gonna, scarponi, casco, capelli); altezza 1,80 m variabile, verso, sagoma piena anche nel DXF (layer ME_GREY) |
 | Z | Fune inox AISI 316: clic sui due perni; Ø 2–24 mm, terminali a forcella a pressare (art. 201260–201275) in A e/o B, tenditore forcella fresata / pressare (art. 201001–201014, Ø 2,5–22) in A o B con regolazione tra L e L¹; nella famiglia Membrane accanto al cavo FLC |
 | S | Cuscino ETFE in sezione: clic sulle due estremità della campata L; 2 strati ad arco con freccia L/10 verso l'alto e verso il basso, 3° strato facoltativo (intermedio) a L/20 verso l'alto; frecce modificabili (L/n), alto/basso invertibile, riempimento e designazione facoltativi |
 | X | Membrana con keder (in sezione): polilinea = asse della membrana, l'ultimo (e/o il primo) punto è il centro del keder; Ø keder, spessore, tratto a doppio strato saldato, keder all'inizio e/o alla fine |
@@ -97,6 +97,7 @@ src/
   utils/envelopeUtils.ts  involucro in sezione: isolante, pannello sandwich, vetro, Aquapanel, copertura aggraffata
   utils/screwUtils.ts  viti: dimensioni normalizzate, vista laterale e dalla testa
   utils/peopleUtils.ts  sagome di persone in scala (catalogo frontale e di profilo)
+  utils/peopleFigures.ts  disegno delle figure: scheletro in posa, abiti, testa, mani, scarpe, attrezzi
   utils/partsLib.ts     libreria componenti membrana (data/membraneParts.json, caricata a richiesta)
   utils/hatchUtils.ts  retini dei materiali: moduli ripetibili e ritaglio per l'export DXF
   utils/boltUtils.ts   dimensioni ISO dei bulloni, viste, lunghezza, conversione dei vecchi disegni

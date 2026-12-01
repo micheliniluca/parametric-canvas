@@ -1703,8 +1703,12 @@ function ObjectProps({ o, onChange, onExplode }: { o: CanvasObject; onChange: (p
               </select>
             </Field>
             {(o.tool === 'ring' || o.tool === 'open') && (
-              <Field label="Direzione del manico (°)">
-                <Num value={o.toolAngle ?? 0} step={15} onChange={v => onChange({ toolAngle: ((v % 360) + 360) % 360 })} />
+              <Field label="Direzione del manico (°)" full>
+                <div className="ratio-field">
+                  <input type="range" min={0} max={359} step={1} value={o.toolAngle ?? 0} style={{ flex: 1 }}
+                    onChange={e => onChange({ toolAngle: +e.target.value })} />
+                  <Num value={o.toolAngle ?? 0} step={15} onChange={v => onChange({ toolAngle: ((v % 360) + 360) % 360 })} />
+                </div>
               </Field>
             )}
             {o.tool && o.tool !== 'none' && (() => {

@@ -3,6 +3,7 @@ import type { CanvasObject } from '../types'
 import { findProfile } from '../profiles'
 import { generateBeamPath } from '../beamPath'
 import { boltBounds, boltCenters, boltDrawing, boltLabel } from '../utils/boltUtils'
+import { boltAccessDrawing } from '../utils/wrenchUtils'
 import { cableDrawing, cableLabel } from '../utils/cableUtils'
 import { CONCRETE_TILE, concreteHatch, deckDrawing, deckLabel, deckLabelPlacement } from '../utils/deckUtils'
 import { weldDrawing } from '../utils/weldUtils'
@@ -276,6 +277,7 @@ function renderObject({ o, interactive, onMouseDown, onDoubleClick, hideText, im
     case 'bolt': {
       const sw = o.strokeWidth ?? 1
       const parts = boltCenters(o).map(c => boltDrawing(o, c))
+      const acc = boltAccessDrawing(o)
       const b = boltBounds(o)
       return (
         <g transform={transform} onPointerDown={down} pointerEvents={pe}>
@@ -285,6 +287,9 @@ function renderObject({ o, interactive, onMouseDown, onDoubleClick, hideText, im
           <path d={parts.map(p => p.outline).join('')} fill={o.fillEnabled ? o.fillColor || 'white' : 'none'} fillOpacity={fo}
             fillRule="evenodd" stroke={stroke} strokeWidth={sw} strokeLinejoin="round" pointerEvents="none" />
           <path d={parts.map(p => p.thin).join('')} fill="none" stroke={stroke} strokeWidth={sw * 0.5} pointerEvents="none" />
+          {acc.plate && <path d={acc.plate} fill="none" stroke={stroke} strokeWidth={sw * 0.6} strokeDasharray={`${sw * 8} ${sw * 4}`} pointerEvents="none" />}
+          {acc.clearance && <path d={acc.clearance} fill="none" stroke="#0891b2" strokeWidth={sw * 0.5} strokeDasharray={`${sw * 4} ${sw * 3}`} pointerEvents="none" />}
+          {acc.tool && <path d={acc.tool} fill="#0891b2" fillOpacity={0.12} fillRule="evenodd" stroke="#0891b2" strokeWidth={sw * 0.6} strokeLinejoin="round" pointerEvents="none" />}
           {o.showLabel && (
             <text x={b.x + b.w + 6} y={b.y - 4} fontSize={12} fill={stroke} pointerEvents="none" style={{ userSelect: 'none' }}>
               {boltLabel(o)}

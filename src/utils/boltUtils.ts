@@ -67,8 +67,15 @@ export const boltBounds = (o: BoltObject) => {
     const bottom = o.grip + t.hw + t.m + 2 * t.p
     return { x: minX - half, y: minY + top, w: maxX - minX + half * 2, h: bottom - top }
   }
-  const r = o.view === 'hole' ? t.d0 / 2 + t.d * 0.4 : Math.max(t.dw, t.s * 1.1547) / 2
-  return { x: minX - r, y: minY - r, w: maxX - minX + 2 * r, h: maxY - minY + 2 * r }
+  let r = o.view === 'hole' ? t.d0 / 2 + t.d * 0.4 : Math.max(t.dw, t.s * 1.1547) / 2
+  // contorno della chiave e piastra minima allargano l'ingombro
+  if (o.tool && o.tool !== 'none') r = Math.max(r, o.tool === 'open' ? t.s * 2.6 : t.s * 1.6)
+  let ex = r, ey = r
+  if (o.showPlate) {
+    const r5 = (v: number) => Math.ceil(v / 5) * 5
+    ex = Math.max(ex, o.e1 ?? r5(1.2 * t.d0)); ey = Math.max(ey, o.e2 ?? r5(1.2 * t.d0))
+  }
+  return { x: minX - ex, y: minY - ey, w: maxX - minX + 2 * ex, h: maxY - minY + 2 * ey }
 }
 
 /** Esagono con apertura chiave s, lati piani in alto e in basso */

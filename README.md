@@ -34,7 +34,7 @@ npm run dev
 | N | Bollino numerato: ogni clic sulla tela aggiunge il numero successivo, fino a Esc o a un altro strumento |
 | K | Scala con due punti (clic su due punti dell'immagine, poi la misura reale) |
 | Ctrl+L | Blocca / sblocca l'oggetto selezionato |
-| B | Bullone: clic per inserirlo; diametro, classe, vista (testa, dado, foro, sezione) e ripetizione nel pannello |
+| B | Bullone: clic per inserirlo; diametro M5–M36, classe, vista (testa, dado, foro, sezione) e ripetizione nel pannello. **Chiave e distanze**: attrezzo di serraggio (bussola a mano, chiave poligonale, chiave a forchetta) con il contorno minimo di manovra UNI 6761 e la direzione del manico, piastra minima con e1, e2 e verifica EN 1993-1-8 prosp. 3.3 (e1, e2, p1, p2 minimi e massimi in funzione di t e dell'ambiente) e degli interassi per la chiave |
 | J | Vite: clic dove entra nel materiale; autoperforanti (ISO 15480/15481/15482), autofilettanti (ISO 1479/7049/7050), legno (EN 14592), tirafondi (DIN 571), cartongesso, Aquapanel Maxi Screw, calcestruzzo, viti metriche (ISO 4762, 10642, 7380, 4017), viti a testa di martello per la cava dei profili, ancoranti Hilti HSA e HSL-G-TZ (con spessore del pezzo fissato); vista laterale o dalla testa, diametro, lunghezza, testa, punta, impronta, rondella EPDM |
 | H | Lamiera grecata (ComFlor 46, 60, 80, 100): clic su inizio e fine dell'appoggio, la linea è la larghezza; viste sezione, dall'alto e laterale, spessore, getto opzionale con retino, pioli Ø19 nelle gole, n° lamiere, pioli, peso e volume calcestruzzo nel pannello |
 | F | Cavo FLC (catalogo Redaelli): clic sul perno A, clic sul perno B; taglia, forcelle TTF accese/spente per estremità, interasse, peso e resistenze nel pannello |
@@ -98,6 +98,7 @@ src/
   utils/envelopeUtils.ts  involucro in sezione: isolante, pannello sandwich, vetro, Aquapanel, copertura aggraffata
   utils/screwUtils.ts  viti: dimensioni normalizzate, vista laterale e dalla testa
   utils/peopleUtils.ts  sagome di persone in scala (catalogo frontale e di profilo)
+  utils/wrenchUtils.ts  spazi di manovra delle chiavi (UNI 6761) e distanze dei bulloni (EN 1993-1-8)
   utils/accessUtils.ts  scale, scale a pioli, piattaforme e parapetti UNI EN ISO 14122 con verifiche
   utils/peopleFigures.ts  disegno delle figure: scheletro in posa, abiti, testa, mani, scarpe, attrezzi
   utils/partsLib.ts     libreria componenti membrana (data/membraneParts.json, caricata a richiesta)

@@ -30,6 +30,8 @@ import { partDef, partSourceLabel, useParts } from './utils/partsLib'
 import { KEDER_DIAMETERS } from './utils/kederUtils'
 import { CLAMP_BOLTS, CLAMP_PLATES, clampDims, clampLabel } from './utils/clampUtils'
 import { cushionFrame, cushionLabel } from './utils/cushionUtils'
+import { EXPOSURE_LABEL, TOOL_LABEL, boltChecks, plateDistances, toolClearance } from './utils/wrenchUtils'
+import type { Exposure, WrenchTool } from './utils/wrenchUtils'
 import { ladderDims, ladderDrawing, platformDrawing, stairDims, stairDrawing } from './utils/accessUtils'
 import { INOX_SIZES, inoxFork, inoxRopeLength, inoxTurnbuckle, turnbuckleLength } from './utils/ropeInox'
 import { PartCatalog } from './components/PartCatalog'
@@ -1092,11 +1094,11 @@ function RopeProps({ o, onChange }: { o: CableObject; onChange: (patch: Partial<
 }
 
 /** Tabella di verifica UNI EN ISO 14122 */
-function Checks({ checks }: { checks: { label: string; value: string; ok: boolean }[] }) {
+function Checks({ checks, title = 'Verifica UNI EN ISO 14122' }: { checks: { label: string; value: string; ok: boolean }[]; title?: string }) {
   const ko = checks.filter(c => !c.ok).length
   return (
     <>
-      <h4>Verifica UNI EN ISO 14122 {ko ? <span className="check-ko">· {ko} non conformi</span> : <span className="check-ok">· conforme</span>}</h4>
+      <h4>{title} {ko ? <span className="check-ko">· {ko} non conformi</span> : <span className="check-ok">· conforme</span>}</h4>
       <table className="data-table">
         <tbody>
           {checks.map(c => (
@@ -1692,11 +1694,47 @@ function ObjectProps({ o, onChange, onExplode }: { o: CanvasObject; onChange: (p
                 <Field label="Passo Y (mm)"><Num value={o.pitchY} min={1} onChange={v => onChange({ pitchY: v })} /></Field>
               </>
             )}
-            <p className="muted full-width" style={{ margin: 0 }}>
-              Passi minimi EC3 (prosp. 3.3): p1 ≥ 2,2·d0 = {round1(2.2 * boltDims(o.diameter).d0)} mm,
-              p2 ≥ 2,4·d0 = {round1(2.4 * boltDims(o.diameter).d0)} mm
-            </p>
           </div>
+          <h4>Chiave e distanze dai bordi</h4>
+          <div className="prop-grid">
+            <Field label="Attrezzo di serraggio (UNI 6761)" full>
+              <select value={o.tool ?? 'none'} onChange={e => onChange({ tool: e.target.value as WrenchTool })}>
+                {(['none', 'socket', 'ring', 'open'] as const).map(k => <option key={k} value={k}>{TOOL_LABEL[k]}</option>)}
+              </select>
+            </Field>
+            {(o.tool === 'ring' || o.tool === 'open') && (
+              <Field label="Direzione del manico (°)">
+                <Num value={o.toolAngle ?? 0} step={15} onChange={v => onChange({ toolAngle: ((v % 360) + 360) % 360 })} />
+              </Field>
+            )}
+            {o.tool && o.tool !== 'none' && (() => {
+              const c = toolClearance(o.tool, boltDims(o.diameter).s)
+              return <p className="muted full-width" style={{ margin: 0 }}>Chiave S {boltDims(o.diameter).s} · spazio minimo {c?.note} mm (contorno tratteggiato azzurro){o.view === 'section' ? ' · visibile in vista Testa o Dado' : ''}</p>
+            })()}
+            <label className="check-label full-width">
+              <input type="checkbox" checked={!!o.showPlate} onChange={e => onChange({ showPlate: e.target.checked })} />
+              Mostra la piastra con le distanze dai bordi (EN 1993-1-8)
+            </label>
+            <Field label="e1 bordo in X (mm)">
+              <Num value={plateDistances(o).e1} min={1} step={5} onChange={v => onChange({ e1: v })} />
+            </Field>
+            <Field label="e2 bordo in Y (mm)">
+              <Num value={plateDistances(o).e2} min={1} step={5} onChange={v => onChange({ e2: v })} />
+            </Field>
+            <Field label="Spessore t minimo (mm)">
+              <Num value={o.plateT ?? 10} min={1} step={1} onChange={v => onChange({ plateT: v })} />
+            </Field>
+            <Field label="Ambiente">
+              <select value={o.exposure ?? 'protected'} onChange={e => onChange({ exposure: e.target.value as Exposure })}>
+                {(['protected', 'exposed', 'weathering'] as const).map(k => <option key={k} value={k}>{EXPOSURE_LABEL[k]}</option>)}
+              </select>
+            </Field>
+            {(o.e1 !== undefined || o.e2 !== undefined) && (
+              <button type="button" className="btn-secondary full-width" onClick={() => onChange({ e1: undefined, e2: undefined })}>Distanze minime (1,2·d0)</button>
+            )}
+          </div>
+          <Checks title="Verifica EN 1993-1-8 e UNI 6761" checks={boltChecks(o)} />
+          <p className="muted" style={{ margin: 0 }}>Foro d0 = {boltDims(o.diameter).d0} mm · X = direzione della forza (e1, p1), Y = trasversale (e2, p2) · t = spessore della parte esterna più sottile.</p>
         </>
       )}
 

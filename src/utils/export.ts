@@ -2,6 +2,7 @@ import type { CanvasObject, Point } from '../types'
 import { findProfile } from '../profiles'
 import { generateBeamPath } from '../beamPath'
 import { boltBounds, boltCenters, boltDrawing, boltLabel } from './boltUtils'
+import { boltAccessDrawing } from './wrenchUtils'
 import { cableDrawing, cableLabel } from './cableUtils'
 import { deckDrawing, deckLabel, deckLabelPlacement } from './deckUtils'
 import { screwDrawing, screwLabel } from './screwUtils'
@@ -321,6 +322,11 @@ function entitiesOf(o: CanvasObject): Ent[] {
         path('ME_BOLT', dr.thin)
         path('ME_AXIS', dr.axis)
       }
+      // chiave e contorno minimo (ausiliari), piastra minima
+      const acc = boltAccessDrawing(o)
+      path('ME_FOR_CONSTRUCTION', acc.tool)
+      path('ME_FOR_CONSTRUCTION', acc.clearance)
+      path('ME_STEEL', acc.plate)
       if (o.showLabel) {
         const b = boltBounds(o)
         text('ME_BOLT', { x: b.x + b.w + 6, y: b.y - 4 }, 12, boltLabel(o), 0, 'left', 'baseline')

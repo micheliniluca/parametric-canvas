@@ -261,6 +261,16 @@ export type BoltObject = BaseObject & {
   rows: number
   pitchY: number
   showLabel?: boolean
+  /** attrezzo di serraggio da verificare (UNI 6761) */
+  tool?: 'none' | 'socket' | 'ring' | 'open'
+  /** direzione del manico della chiave (gradi, orari) */
+  toolAngle?: number
+  /** piastra minima EN 1993-1-8: spessore minimo collegato, esposizione, distanze dai bordi */
+  showPlate?: boolean
+  plateT?: number
+  exposure?: 'exposed' | 'protected' | 'weathering'
+  e1?: number
+  e2?: number
 }
 
 /**

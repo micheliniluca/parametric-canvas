@@ -37,21 +37,30 @@ export const textLeader = (o: TextObject): TextLeader | null => {
     pts: [rotatePoint(start, c, rot), rotatePoint(elbow, c, rot), { ...o.leader }],
     end: o.leaderEnd ?? 'arrow',
     // con una linea spessa la freccia cresce, altrimenti sparirebbe sotto la linea
-    size: Math.max(4, fs * 0.6, width * 5),
+    size: Math.max(4, fs * 0.8, width * 5),
     width,
   }
 }
 
 /** Punta di freccia piena (triangolo) e punto, in coordinate mondo */
-export const leaderTerminal = (ld: TextLeader): { arrow?: Point[]; dot?: { c: Point; r: number } } => {
+export const leaderTerminal = (ld: TextLeader): { arrow?: Point[]; dot?: { c: Point; r: number }; lineEnd?: Point } => {
   const [, from, tip] = ld.pts
   if (ld.end === 'none') return {}
-  if (ld.end === 'dot') return { dot: { c: tip, r: ld.size * 0.3 } }
+  if (ld.end === 'dot') return { dot: { c: tip, r: Math.max(ld.size * 0.3, ld.width * 1.5) } }
   const L = Math.hypot(tip.x - from.x, tip.y - from.y) || 1
   const ux = (tip.x - from.x) / L, uy = (tip.y - from.y) / L
-  const b = { x: tip.x - ux * ld.size, y: tip.y - uy * ld.size }
-  const hw = ld.size * 0.3
-  return { arrow: [tip, { x: b.x - uy * hw, y: b.y + ux * hw }, { x: b.x + uy * hw, y: b.y - ux * hw }] }
+  // la freccia non supera metà del tratto inclinato, altrimenti rovescerebbe la linea
+  const size = Math.min(ld.size, L * 0.5)
+  const b = { x: tip.x - ux * size, y: tip.y - uy * size }
+  // base sempre ben più larga della linea, così la punta resta netta anche con linee spesse
+  const hw = Math.max(size * 0.33, ld.width * 1.6)
+  // la linea si ferma dentro la base della freccia: con un tratto spesso il suo capo
+  // squadrato altrimenti arriverebbe alla punta e la smusserebbe, arretrandola
+  const back = size * 0.8
+  return {
+    arrow: [tip, { x: b.x - uy * hw, y: b.y + ux * hw }, { x: b.x + uy * hw, y: b.y - ux * hw }],
+    lineEnd: { x: tip.x - ux * back, y: tip.y - uy * back },
+  }
 }
 
 /** Posizione iniziale della punta quando si attiva il richiamo: in basso a destra del testo */

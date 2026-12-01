@@ -197,13 +197,15 @@ function renderObject({ o, interactive, onMouseDown, onDoubleClick, hideText, im
       )
       if (!ld) return body
       const d = `M ${ld.pts.map(p => `${p.x} ${p.y}`).join(' L ')}`
+      // tratto visibile: termina alla base della freccia
+      const dv = term?.lineEnd ? `M ${[ld.pts[0], ld.pts[1], term.lineEnd].map(p => `${p.x} ${p.y}`).join(' L ')}` : d
       return (
         <g>
           {/* richiamo sotto al testo: il riquadro pieno copre l'attacco */}
           <g onPointerDown={down}>
             <path d={d} fill="none" stroke="transparent" strokeWidth={12} vectorEffect="non-scaling-stroke"
               pointerEvents={interactive ? 'stroke' : 'none'} />
-            <path d={d} fill="none" stroke={lc} strokeWidth={ld.width} strokeLinejoin="round" pointerEvents="none" />
+            <path d={dv} fill="none" stroke={lc} strokeWidth={ld.width} strokeLinejoin="round" pointerEvents="none" />
             {term?.arrow && <path d={`M ${term.arrow.map(p => `${p.x} ${p.y}`).join(' L ')} Z`} fill={lc} pointerEvents="none" />}
             {term?.dot && <circle cx={term.dot.c.x} cy={term.dot.c.y} r={term.dot.r} fill={lc} pointerEvents="none" />}
           </g>
